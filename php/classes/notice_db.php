@@ -50,7 +50,7 @@ class notice_db {
         $sql="SELECT * from notices $sql_criteres $sql_tris limit $limite";
         try {
             $resultat=sql_query($sql);
-            $retour=mysqli_fetch_all($resultat);
+            $retour=mysqli_fetch_all($resultat, MYSQLI_ASSOC);
            print ($sql);
             return ($retour);
         } catch (Exception $ex) {
@@ -63,6 +63,10 @@ class notice_db {
     
     function critere_2_sql ($critere, $idx_critere) {
         $sql="";
+        $critere["valeur"]= secure_sql($critere["valeur"]);
+        if($critere["booleen"] == "") {
+            $critere["booleen"]="AND";
+        }
         if ($idx_critere > 0) {
             $sql.=" ".$critere["booleen"]." ";
         } else {
@@ -73,6 +77,18 @@ class notice_db {
             $vector=$embedding->getEmbedding($critere["valeur"]);
             $vector_str=json_encode($vector);
             $sql.="VEC_DISTANCE(embedding, VEC_FromText('$vector_str')) <= ".$GLOBALS["conf"]["embedding_limite_min"]." ";
+        } elseif ($critere["type"] === "fulltext") {
+            $chaine=$this->prepare_fulltext($critere["valeur"], "");
+            $sql.=" MATCH (".$critere["champ"].") AGAINST ('".$chaine."' IN BOOLEAN MODE )";
+        } elseif ($critere["type"] === "xxx") {
+            
+        } else {
+            $operateur=$this->type_recherche_2_operateur($critere["type"]);
+            if ($critere["guillemets"] === false) {
+                $sql.=$critere["champ"]." $operateur ".$critere["valeur"]." ";
+            } else {
+                $sql.=$critere["champ"]." $operateur '".$critere["valeur"]."' ";
+            }
         }
         
         return ($sql);
@@ -92,6 +108,30 @@ class notice_db {
             $sql.="VEC_DISTANCE(embedding, VEC_FromText('$vector_str')) ";
         }
         return ($sql);
+    }
+    
+    function prepare_fulltext($chaine, $mode) {
+        $liste=explode(" ", $chaine);
+        $nb_mots=count($liste);
+        $phrase="";
+        foreach ($liste as $idx=>$mot) {
+            if ($mot == "") {
+                continue;
+            } else {
+                $mot="+".$mot;
+            } 
+            $phrase.=$mot." ";
+        }
+        return ($phrase);
+        
+    }
+    
+    function type_recherche_2_operateur ($type_recherche) {
+        $types=array("str_egal" =>"=", "int_egal" =>"=", "egal" =>"=","inf"=>"<", "inf_egal"=>"<=", "sup"=>">", "sup_egal"=>">=", "is_null"=>"=", "is_not_null"=>"!=", "non_egal"=>"!=");
+        if (isset($types[$type_recherche])) {
+            return($types[$type_recherche]);
+        }
+        return ($type_recherche);
     }
     
     

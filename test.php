@@ -26,13 +26,18 @@ if ($_REQUEST["q"] != "") {
     print ("requete : ".$request["q"]);
     $notice_db=new notice_db();
     $criteres=array();
-    $criteres[]=array("type"=>"embedding", "valeur"=>$_REQUEST["q"]);
+    $criteres[]=array("type"=>$_REQUEST["t"], "valeur"=>$_REQUEST["q"], "champ"=>"tousmots");
     $tris=array();
-    $tris[]=array("type"=>"embedding", "valeur"=>$_REQUEST["q"]);
+    if ($_REQUEST["t"]==="embedding") {
+        $tris[]=array("type"=>"embedding", "valeur"=>$_REQUEST["q"]);
+    }
     $requete=array("criteres"=>$criteres, "tris"=>$tris, "limite"=>10);
-    $resultat=$notice_db->get($requete);
-    print_r($resultat);
-    
+    $resultats=$notice_db->get($requete);
+    //print_r($resultat);
+    print ("<br><br><br>\n");
+    foreach ($resultats as $resultat) {
+        print ($resultat["titre"]." <br>\n".$resultat["auteur"]." <br>\n". $resultat["sujets"]." <br>\n".$resultat["resume"]." <br><br>-------------------------------------<br><br>\n");
+    }
 }
 
 
@@ -114,7 +119,12 @@ print ("fin <br> \n");
     </HEAD>
     <BODY>
         <FORM action="test.php">
-            <TEXTAREA name="q">Partir en voyage dans un pays d'Amérique du sud</TEXTAREA>
+            <SELECT name="t">
+                <OPTION name="embedding">embedding</OPTION>
+                <OPTION name="fulltext">fulltext</OPTION>
+                
+            </SELECT>
+            <TEXTAREA name="q" style="width:300px; height:200px;">Partir en voyage dans un pays d'Amérique du sud</TEXTAREA>
             <BUTTON type="submit" >OK</BUTTON>
                 
                 
