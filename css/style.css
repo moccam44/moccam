@@ -4,7 +4,9 @@
 
 /* Reset et variables */
 :root {
-    --header-height: 60px;
+    --header-height: 108px; /* barre de recherche (60px) + barre de menu (48px) */
+    --searchbar-height: 60px;
+    --menu-height: 48px;
     --sidebar-width: 260px;
     --footer-height: 50px;
     --primary-color: #2c3e50;
@@ -25,7 +27,6 @@
 .header {
     background: linear-gradient(135deg, var(--primary-color) 0%, #1a252f 100%);
     color: white;
-    height: var(--header-height);
     position: sticky;
     top: 0;
     z-index: 1000;
@@ -33,7 +34,7 @@
 }
 
 .header-content {
-    height: 100%;
+    height: var(--searchbar-height);
 }
 
 .logo {
@@ -85,23 +86,152 @@
     border-radius: var(--border-radius);
 }
 
+/* Lien "Recherche avancée" à droite du champ de recherche */
+.advanced-search-link {
+    color: rgba(255, 255, 255, 0.85);
+    font-size: 0.9rem;
+    text-decoration: none;
+    white-space: nowrap;
+    flex-shrink: 0;
+    transition: var(--transition);
+}
+
+.advanced-search-link:hover {
+    color: white;
+    text-decoration: underline;
+}
+
+/* ============================================
+   Barre de menu principale (sous la barre de recherche)
+   ============================================ */
+.main-nav {
+    background: rgba(0, 0, 0, 0.35);
+    height: var(--menu-height);
+    display: none; /* affiché uniquement en desktop, géré par la media query */
+    align-items: center;
+    justify-content: center;
+    padding: 0 1rem;
+    border-top: 1px solid rgba(255, 255, 255, 0.15);
+    box-shadow: 0 4px 8px rgba(0, 0, 0, 0.25);
+}
+
+/* Un seul des deux menus ne doit jamais être visible */
+@media (min-width: 992px) {
+    .main-nav {
+        display: flex !important;
+    }
+    .mobile-menu,
+    .mobile-menu.open {
+        display: none !important;
+    }
+}
+
+@media (max-width: 991.98px) {
+    .main-nav {
+        display: none !important;
+    }
+    .mobile-menu.open {
+        display: block;
+    }
+}
+
+.main-nav .nav {
+    display: flex;
+    flex-direction: row;
+    justify-content: center;
+    width: 100%;
+    gap: 0.5rem;
+}
+
+.main-nav .nav-link {
+    color: rgba(255, 255, 255, 0.85);
+    padding: 0.4rem 0.9rem;
+    border-radius: var(--border-radius);
+    transition: var(--transition);
+    white-space: nowrap;
+}
+
+.main-nav .nav-link:hover {
+    background: rgba(255, 255, 255, 0.15);
+    color: white;
+}
+
+.main-nav .nav-link.active {
+    background: var(--secondary-color);
+    color: white;
+    font-weight: 500;
+}
+
+/* ============================================
+   Menu mobile en surimpression
+   ============================================ */
+.mobile-menu {
+    display: none;
+    position: fixed;
+    top: var(--searchbar-height);
+    left: 0;
+    right: 0;
+    background: var(--primary-color);
+    box-shadow: var(--shadow);
+    z-index: 999;
+    padding: 0.5rem 0;
+}
+
+.mobile-menu.open {
+    display: block;
+    animation: fadeIn 0.2s ease-out;
+}
+
+.mobile-menu .nav-link {
+    color: rgba(255, 255, 255, 0.85);
+    padding: 0.75rem 1.5rem;
+    display: flex;
+    align-items: center;
+    transition: var(--transition);
+}
+
+.mobile-menu .nav-link:hover {
+    background: rgba(255, 255, 255, 0.1);
+    color: white;
+}
+
+.mobile-menu .nav-link.active {
+    background: var(--secondary-color);
+    color: white;
+}
+
 /* ============================================
    Sidebar (Barre latérale)
    ============================================ */
 .sidebar {
     width: var(--sidebar-width);
     background: white;
-    height: calc(100vh - var(--header-height) - var(--footer-height));
+    /* La sidebar commence sous la barre de menu, pas sous la barre de recherche */
+    height: calc(100vh - var(--searchbar-height) - var(--menu-height) - var(--footer-height));
     position: sticky;
-    top: var(--header-height);
+    top: calc(var(--searchbar-height) + var(--menu-height));
     overflow-y: auto;
     box-shadow: var(--shadow);
+    border-right: 1px solid #dee2e6;
     transition: var(--transition);
     z-index: 900;
 }
 
-.sidebar-nav {
+.sidebar-section {
     padding: 1.5rem 0;
+}
+
+.sidebar-title {
+    padding: 0 1.5rem 0.75rem;
+    font-size: 0.8rem;
+    font-weight: 600;
+    text-transform: uppercase;
+    letter-spacing: 0.5px;
+    color: var(--text-light);
+}
+
+.sidebar-nav {
+    padding: 0;
 }
 
 .sidebar-nav .nav-link {
@@ -236,23 +366,34 @@
    Responsive - Mobile
    ============================================ */
 @media (max-width: 992px) {
-    /* Sidebar masquée par défaut sur mobile */
+    /* Sur mobile, seul le bandeau de recherche reste visible en haut */
+    :root {
+        --header-height: var(--searchbar-height);
+    }
+
+    /* La sidebar s'empile en pleine largeur au-dessus du contenu */
+    .main-container {
+        flex-direction: column;
+    }
+
     .sidebar {
-        position: fixed;
-        top: var(--header-height);
-        left: calc(-1 * var(--sidebar-width));
-        width: var(--sidebar-width);
-        height: calc(100vh - var(--header-height));
-        transition: var(--transition);
-        z-index: 1000;
+        position: static;
+        width: 100%;
+        height: auto;
+        box-shadow: none;
+        border-bottom: 1px solid #dee2e6;
     }
 
-    /* Afficher la sidebar quand elle a la classe 'open' */
-    .sidebar.open {
-        left: 0;
+    .sidebar-section {
+        padding: 1rem 0;
     }
 
-    /* Overlay pour fermer la sidebar en cliquant à l'extérieur */
+    /* Le bouton fermer ne sert plus sur mobile (plus de sidebar coulissante) */
+    .close-btn {
+        display: none;
+    }
+
+    /* Overlay pour fermer le menu mobile en cliquant à l'extérieur */
     .sidebar-overlay {
         display: none;
         position: fixed;
@@ -261,7 +402,7 @@
         right: 0;
         bottom: 0;
         background: rgba(0, 0, 0, 0.5);
-        z-index: 999;
+        z-index: 998;
     }
 
     .sidebar-overlay.active {

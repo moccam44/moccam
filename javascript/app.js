@@ -5,42 +5,46 @@
 
 $(document).ready(function() {
     // ============================================
-    // Gestion de la sidebar responsive
+    // Gestion du menu hamburger (mobile)
     // ============================================
-    
-    const $sidebar = $('#sidebar');
+
+    const $mobileMenu = $('#mobile-menu');
     const $hamburgerMenu = $('#hamburger-menu');
-    const $closeSidebar = $('#close-sidebar');
     const $body = $('body');
-    
-    // Créer l'overlay pour fermer la sidebar en cliquant à l'extérieur
+
+    // Créer l'overlay pour fermer le menu mobile en cliquant à l'extérieur
     const $overlay = $('<div class="sidebar-overlay"></div>');
     $body.append($overlay);
-    
-    // Ouvrir la sidebar sur mobile
+
+    // Ouvrir / fermer le menu mobile
     $hamburgerMenu.on('click', function(e) {
         e.stopPropagation();
-        $sidebar.addClass('open');
-        $overlay.addClass('active');
+        $mobileMenu.toggleClass('open');
+        $overlay.toggleClass('active');
     });
-    
-    // Fermer la sidebar
-    function closeSidebar() {
-        $sidebar.removeClass('open');
+
+    // Fermer le menu mobile
+    function closeMobileMenu() {
+        $mobileMenu.removeClass('open');
         $overlay.removeClass('active');
     }
-    
-    $closeSidebar.on('click', closeSidebar);
-    
-    // Fermer la sidebar en cliquant sur l'overlay
-    $overlay.on('click', closeSidebar);
-    
-    // Fermer la sidebar en cliquant à l'extérieur sur mobile
+
+    // Fermer le menu mobile en cliquant sur l'overlay
+    $overlay.on('click', closeMobileMenu);
+
+    // Fermer le menu mobile après un clic sur un lien
+    $('#mobile-menu .nav-link').on('click', function(e) {
+        $('#mobile-menu .nav-link').removeClass('active');
+        $(this).addClass('active');
+        closeMobileMenu();
+    });
+
+    // Fermer le menu mobile en cliquant à l'extérieur sur mobile
     $(document).on('click', function(e) {
         if ($(window).width() < 992) {
-            if (!$sidebar.is(e.target) && $sidebar.has(e.target).length === 0 &&
+            if (!$mobileMenu.is(e.target) && $mobileMenu.has(e.target).length === 0 &&
                 !$(e.target).closest('#hamburger-menu').length) {
-                closeSidebar();
+                closeMobileMenu();
             }
         }
     });
@@ -78,14 +82,15 @@ $(document).ready(function() {
     $('.sidebar-nav .nav-link').on('click', function(e) {
         // Retirer la classe active de tous les liens
         $('.sidebar-nav .nav-link').removeClass('active');
-        
+
         // Ajouter la classe active au lien cliqué
         $(this).addClass('active');
-        
-        // Fermer la sidebar sur mobile après sélection
-        if ($(window).width() < 992) {
-            closeSidebar();
-        }
+    });
+
+    // Gestion des liens du menu principal (desktop)
+    $('.main-nav .nav-link').on('click', function(e) {
+        $('.main-nav .nav-link').removeClass('active');
+        $(this).addClass('active');
     });
     
     // ============================================
@@ -104,11 +109,24 @@ $(document).ready(function() {
     // ============================================
     
     $(window).on('resize', function() {
-        // Si on passe en mode desktop (> 992px), fermer la sidebar
+        // Si on passe en mode desktop (> 992px), fermer le menu mobile
         if ($(window).width() >= 992) {
-            closeSidebar();
+            closeMobileMenu();
         }
     });
+
+    // Sécurité : fermer le menu mobile dès que le viewport repasse en desktop
+    const desktopQuery = window.matchMedia('(min-width: 992px)');
+    const onViewportChange = function(e) {
+        if (e.matches) {
+            closeMobileMenu();
+        }
+    };
+    if (desktopQuery.addEventListener) {
+        desktopQuery.addEventListener('change', onViewportChange);
+    } else if (desktopQuery.addListener) {
+        desktopQuery.addListener(onViewportChange);
+    }
     
     // ============================================
     // Fonctions utilitaires
@@ -144,11 +162,12 @@ $(document).ready(function() {
     // ============================================
     // Initialisation
     // ============================================
-    
-    // Masquer la sidebar sur mobile au chargement
-    if ($(window).width() < 992) {
-        $sidebar.removeClass('open');
-        $overlay.removeClass('active');
+
+    // Masquer le menu mobile au chargement, quelle que soit la largeur
+    $mobileMenu.removeClass('open');
+    $overlay.removeClass('active');
+    if ($(window).width() >= 992) {
+        closeMobileMenu();
     }
     
     console.log('Moccam initialisé avec succès !');
@@ -159,17 +178,17 @@ $(document).ready(function() {
 // ============================================
 
 /**
- * Ouvre la sidebar sur mobile
+ * Ouvre le menu mobile
  */
-function openSidebar() {
-    $('#sidebar').addClass('open');
+function openMobileMenu() {
+    $('#mobile-menu').addClass('open');
     $('.sidebar-overlay').addClass('active');
 }
 
 /**
- * Ferme la sidebar sur mobile
+ * Ferme le menu mobile
  */
-function closeSidebar() {
-    $('#sidebar').removeClass('open');
+function closeMobileMenu() {
+    $('#mobile-menu').removeClass('open');
     $('.sidebar-overlay').removeClass('active');
 }
