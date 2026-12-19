@@ -8,6 +8,7 @@ $GLOBALS["conf"]["mysql_pwd"]="";
 $GLOBALS["conf"]["mysql_db"]="";
 
 $GLOBALS["conf"]["embedding_limite_min"]=10;
+$GLOBALS["conf"]["nb_resultats_par_page"]=20;
 
 
 

@@ -1,12 +1,32 @@
-                <h2 class="mb-4">Liste des notices</h2>
-                
+          
+
+<h2 class="mb-4">Liste des notices</h2>
+
+                <!-- Barre de pagination -->
+                <nav class="mb-3 d-flex justify-content-center align-items-center" aria-label="Pagination des résultats">
+                    <div class="btn-group" role="group" aria-label="Navigation entre les pages">
+                        <button type="button" class="btn btn-outline-primary" title="Première page" onclick="goPage('first')">
+                            <i class="bi bi-chevron-double-left"></i>
+                        </button>
+                        <button type="button" class="btn btn-outline-primary" title="Page précédente" onclick="goPage('previous')">
+                            <i class="bi bi-chevron-left"></i>
+                        </button>
+                        <span class="btn btn-outline-secondary disabled" aria-live="polite">
+                            <span id="page-courante"><?PHP print($retour["page"])  ?></span>/<span id="nb-pages-total"><?PHP print($retour["nb_pages"])  ?></span>
+                        </span>
+                        <button type="button" class="btn btn-outline-primary" title="Page suivante" onclick="goPage('next')">
+                            <i class="bi bi-chevron-right"></i>
+                        </button>
+                        <button type="button" class="btn btn-outline-primary" title="Dernière page" onclick="goPage('last')">
+                            <i class="bi bi-chevron-double-right"></i>
+                        </button>
+                    </div>
+                </nav>
+
                 <!-- Tableau des notices -->
                 <div class="card">
-                    <div class="card-header d-flex justify-content-between align-items-center">
+                    <div class="card-header">
                         <h5 class="mb-0">Notices</h5>
-                        <button class="btn btn-sm btn-outline-primary">
-                            <i class="bi bi-plus me-1"></i> Ajouter
-                        </button>
                     </div>
                     <div class="card-body">
                         <div class="table-responsive">
@@ -24,29 +44,20 @@
                                 </thead>
                                 <tbody>
 <?php
-$notices = [
-    [
-        'imagette' => 'https://cdn.jsdelivr.net/npm/bootstrap-icons@1.11.1/icons/book.svg',
-        'titre' => 'Le Petit Prince',
-        'auteur' => 'Antoine de Saint-Exupéry',
-        'editeur' => 'Gallimard',
-        'annee' => '2015',
-        'collection' => 'Folio Junior',
-    ],
-];
 
-foreach ($notices as $notice) :
+
+foreach ($retour["notices"] as $notice) :
 ?>
-                                    <tr data-id="<?php echo htmlspecialchars((string)($notice['id'] ?? ''), ENT_QUOTES, 'UTF-8'); ?>">
+                                    <tr data-id="<?php echo htmlspecialchars((string)($notice['ID'] ?? ''), ENT_QUOTES, 'UTF-8'); ?>" class="clic_affiche_notice" onclick="afficheNotice(<?php echo htmlspecialchars((string)($notice['ID'] ?? ''), ENT_QUOTES, 'UTF-8'); ?>, 0);">
                                         <td class="text-center" style="width: 80px;">
-                                            <img src="<?php echo htmlspecialchars($notice['imagette'], ENT_QUOTES, 'UTF-8'); ?>"
-                                                 alt="Couverture : <?php echo htmlspecialchars($notice['titre'], ENT_QUOTES, 'UTF-8'); ?>"
-                                                 class="img-thumbnail" style="width: 50px; height: 70px; object-fit: cover;">
+                                            <img src="<?php print (get_imagette($notice['EAN'], array("size"=>"small"))); ?>"
+                                                 title="Couverture : <?php echo htmlspecialchars($notice['titre'], ENT_QUOTES, 'UTF-8'); ?>"
+                                                 class="img-thumbnail" style="width: 57px; height: 75px; object-fit: cover;">
                                         </td>
                                         <td><?php echo htmlspecialchars($notice['titre'], ENT_QUOTES, 'UTF-8'); ?></td>
                                         <td><?php echo htmlspecialchars($notice['auteur'], ENT_QUOTES, 'UTF-8'); ?></td>
                                         <td><?php echo htmlspecialchars($notice['editeur'], ENT_QUOTES, 'UTF-8'); ?></td>
-                                        <td><?php echo htmlspecialchars($notice['annee'], ENT_QUOTES, 'UTF-8'); ?></td>
+                                        <td><?php echo htmlspecialchars($notice['date'], ENT_QUOTES, 'UTF-8'); ?></td>
                                         <td><?php echo htmlspecialchars($notice['collection'], ENT_QUOTES, 'UTF-8'); ?></td>
                                         <td class="text-center text-nowrap">
                                             <button type="button"

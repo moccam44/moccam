@@ -1,7 +1,8 @@
 /**
  * Moccam - JavaScript principal
- * Gestion de la sidebar responsive et des interactions de base
  */
+
+globs={}; // infos globales accessibles dans tout le script
 
 $(document).ready(function() {
     // ============================================
@@ -54,6 +55,7 @@ $(document).ready(function() {
     // ============================================
     
     const $quickSearch = $('#quick-search');
+    const $formQuickSearch = $('#form-quick-search');
     
     // Effet de focus/blur pour le champ de recherche
     $quickSearch.on('focus', function() {
@@ -63,8 +65,48 @@ $(document).ready(function() {
     $quickSearch.on('blur', function() {
         $(this).closest('.input-group').removeClass('focused');
     });
+
+    // ============================================
+    // Bouton on/off de la recherche sémantique (IA)
+    // ============================================
+
+    const $toggleAiSearch = $('#toggle-ai-search');
+    
+    // toogle recherche par mots / recherche IA
+    $toggleAiSearch.on('click', function() {
+        const $btn = $(this);
+        const active = $btn.toggleClass('active').hasClass('active');
+        $btn.attr('aria-pressed', active ? 'true' : 'false');
+        $btn.attr('title', active
+            ? 'Désactiver la recherche sémantique (IA)'
+            : 'Activer la recherche sémantique (IA)');
+        // active === true  -> recherche sémantique par comparaison d'embeddings
+        // active === false -> recherche classique par mots-clés
+    });
+    
+    // lancer la recherche simple
+    $formQuickSearch.on('submit', function() {
+        let q=$quickSearch.val();
+        let s="simpleQuery";
+        if ($("#toggle-ai-search").attr("aria-pressed") == "true") {
+           s="semanticQuery";
+        }
+        appelWS(s, {q:q}, "template")
+        .done(function(html) {
+            $('#zone_main').html(html);
+            glob["last_recherche"]=html;
+        })
+        .fail(function(xhr) {
+            $('#zone_mail').html('<p class="erreur">Erreur de chargement</p>');
+        });
+        event.preventDefault(); // pour bloquer l'éxécution du formulaire
+    });
+    
+    
+   
     
     // Exemple : Recherche en temps réel (à adapter avec ton backend)
+    /**
     $quickSearch.on('input', function() {
         const searchTerm = $(this).val().trim();
         
@@ -74,6 +116,7 @@ $(document).ready(function() {
             // Exemple : filterTable(searchTerm);
         }
     });
+    **/
     
     // ============================================
     // Gestion des liens de la sidebar
@@ -192,3 +235,47 @@ function closeMobileMenu() {
     $('#mobile-menu').removeClass('open');
     $('.sidebar-overlay').removeClass('active');
 }
+
+// ============================================
+// appels ws
+// ============================================
+
+// usage : appelWS('simpleQuery', { q: 'malraux' }, 'template').done(...)
+function appelWS(service, params, output) {
+    return $.ajax({
+        url: 'ws.php',
+        method: 'GET',
+        data: Object.assign({ service: service, output: output }, params)
+    });
+}
+
+ 
+
+// aller à la page (liste de notices)
+function goPage (page) {
+    appelWS("goPage", {page:page}, "template")
+        .done(function(html) {
+            $('#zone_main').html(html);
+            glob["last_recherche"]=html;
+        })
+        .fail(function(xhr) {
+            $('#zone_mail').html('<p class="erreur">Erreur de chargement</p>');
+        });
+}
+
+function afficheNotice (id, idx) {
+    appelWS("afficheNotice", {id:id, idx:idx}, "template")
+    .done(function(html) {
+        $('#zone_main').html(html);
+    })
+    .fail(function(xhr) {
+        $('#zone_mail').html('<p class="erreur">Erreur de chargement</p>');
+    });
+    
+}
+
+
+
+
+
+

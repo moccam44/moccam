@@ -70,6 +70,27 @@
     box-shadow: 0 0 0 2px rgba(255, 255, 255, 0.3);
 }
 
+/* Bouton on/off de la recherche sémantique (IA) : gris désactivé, bleu activé */
+#toggle-ai-search {
+    color: rgba(255, 255, 255, 0.6);
+    background: rgba(255, 255, 255, 0.1);
+    transition: var(--transition);
+    border-radius: 8px;
+    margin-left: 15px;
+}
+
+#toggle-ai-search:hover,
+#toggle-ai-search:focus {
+    color: rgba(255, 255, 255, 0.85);
+    background: rgba(255, 255, 255, 0.2);
+}
+
+#toggle-ai-search.active {
+    color: #fff;
+    background: var(--bs-primary, #0d6efd);
+    box-shadow: 0 0 0 2px rgba(13, 110, 253, 0.4);
+}
+
 .header-actions {
     z-index: 1001;
 }
@@ -204,7 +225,7 @@
    Sidebar (Barre latérale)
    ============================================ */
 .sidebar {
-    width: var(--sidebar-width);
+    min-width: var(--sidebar-width);
     background: white;
     /* La sidebar commence sous la barre de menu, pas sous la barre de recherche */
     height: calc(100vh - var(--searchbar-height) - var(--menu-height) - var(--footer-height));
@@ -285,6 +306,10 @@
 .content {
     background: #f8f9fa;
     overflow-y: auto;
+}
+
+.clic_affiche_notice:hover {
+    cursor: pointer;
 }
 
 /* ============================================

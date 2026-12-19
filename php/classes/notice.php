@@ -9,7 +9,7 @@ class notice extends notice_marc {
         parent::__construct($notice);
     }
     
-    function get_infos () {
+    function get_infos ($params=array()) {
         $this->infos=array(); // raz
         $this->infos["titre"]=$this->get_titre();
         $this->infos["titres"]=$this->get_titres();
@@ -39,20 +39,21 @@ class notice extends notice_marc {
         $this->infos["niveau_hierarchique"]=$infos_label["niveau_hierarchique"];
         $this->infos["origine"]="inconnu";
         $this->infos["qualite"]=1;
-
+        
         $this->infos["tousmots"]=$this->get_tous_mots($this->infos);
-        $str_embedding=$this->get_str_embedding($this->infos);
-        try {
-            $this->infos["embedding"]=$this->get_embedding($str_embedding);
-            $this->infos["date_embedding"]=date("Y-m-d");
-        } catch (Exception $e) {
-            $this->infos["embedding"]="";
-            $this->infos["date_embedding"]="0000-00-00";
-            print($e->getMessage());
-        } 
+        if ($params["bool_embedding"] !== false) {
+            $str_embedding=$this->get_str_embedding($this->infos);
+            try {
+                $this->infos["embedding"]=$this->get_embedding($str_embedding);
+                $this->infos["date_embedding"]=date("Y-m-d");
+            } catch (Exception $e) {
+                $this->infos["embedding"]="";
+                $this->infos["date_embedding"]="0000-00-00";
+                print($e->getMessage());
+            } 
+        }
         $this->infos["json"]=json_encode($this->notice);
  
-        
         //print_r($this->infos);
         return ($this->infos);
     }
@@ -242,7 +243,7 @@ class notice extends notice_marc {
     }
     
     function get_tous_mots ($infos) {
-        print_r($infos);
+        //print_r($infos);
         $retour="";
         $retour.=implode(" | ", $infos["titres"])." | ";
         if (count($infos["sujets"]) > 0) {

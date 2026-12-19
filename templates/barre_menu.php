@@ -16,6 +16,11 @@
                         <i class="bi bi-cart3 me-2"></i>Paniers
                     </a>
                 </li>
+                <li class="nav-item">
+                    <a href="#" class="nav-link">
+                        <i class="bi bi-search-heart me-2"></i>Recherche avancée
+                    </a>
+                </li>
             </ul>
         </nav>
 
@@ -35,6 +40,11 @@
                 <li class="nav-item">
                     <a href="#" class="nav-link">
                         <i class="bi bi-cart3 me-2"></i>Paniers
+                    </a>
+                </li>
+                <li class="nav-item">
+                    <a href="#" class="nav-link">
+                        <i class="bi bi-search-heart me-2"></i>Recherche avancée
                     </a>
                 </li>
             </ul>

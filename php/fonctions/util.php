@@ -37,6 +37,32 @@ function traite_EAN ($chaine) {
     
 }
 
+function traite_isbn_10 ($chaine) {
+
+    $clef="";
+
+    $chaine=trim($chaine);
+    $chaine=str_replace ("-","",$chaine);
+    $chaine=str_replace ("_","",$chaine);
+    $chaine=str_replace ("\.","",$chaine);
+    $chaine=str_replace (" ","",$chaine);
+
+    if (strlen($chaine)==10) { // ISBN complet avec clef de controle
+        return ($chaine);
+    } elseif (strlen($chaine)==9) { // ISBN sans clef de controle
+        $clef=get_clef_isbn($chaine);
+        $chaine=$chaine.$clef;
+        return($chaine);
+    } elseif (strlen($chaine)==13) {  // Code barres commercial
+        $chaine=substr($chaine, 3, 9);
+        $clef=get_clef_isbn($chaine);
+        $chaine=$chaine.$clef;
+        return($chaine);
+    } else { // ISBN erronné
+        return("");
+    }
+}
+
 function get_clef_ean($chaine) {
     // Vérifie qu'il n'y a que des chiffres
     if (preg_match ("/[^0-9]/i",$chaine)) {
@@ -76,6 +102,30 @@ function get_clef_ean($chaine) {
     }
 }
 
+function get_clef_isbn($chaine) {
+    // Vérifie qu'il n'y a que des chiffres
+    if (preg_match ("/[^0-9]/i",$chaine)) {
+        return("");
+    }
+    $total=0;
+    $modulo=0;
+    $chiffre=0;
+    for ($i=0;$i<9;$i++) {
+        $chiffre=substr($chaine, $i, 1);
+        $chiffre=$chiffre*(10-$i);
+        $total=$total+$chiffre;
+    }
+    $modulo=11-($total%11);
+    if ($modulo==10) {
+        $modulo="X";
+    }
+    if ($modulo==11) {
+        $modulo="0";
+    }
+    return ($modulo);
+
+}
+
 /**
  * 
  * @param string $chaine
@@ -97,6 +147,30 @@ function date_str_2_int ($chaine) {
         }
     } else {
         return (0);
+    }
+    
+}
+
+/**
+ * 
+ * @param string $EAN
+ * @param array $param
+ * @return string
+ * retourne l'url de l'imagette amazon
+ */
+
+function get_imagette ($EAN, $param) {
+    $isbn10=traite_isbn_10($EAN);
+    if ($isbn10 == "") {
+        return ("");
+    }
+    $size=$param["size"];
+    if ($size=="small") {
+        return ("https://ec1.images-amazon.com/images/P/".$isbn10.".08._SCTHUMBZZZ_.jpg");
+    } elseif ($size=="medium") {
+        return ("http://ec1.images-amazon.com/images/P/".$isbn10.".08._AA240_SCLZZZZZZZ_.jpg");
+    } elseif ($size=="large") {
+        
     }
     
 }

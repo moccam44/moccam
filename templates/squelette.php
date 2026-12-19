@@ -30,8 +30,8 @@
 
         <!-- Contenu principal -->
         <main class="content flex-grow-1 p-4">
-            <div class="container-fluid">
-<?php include __DIR__ . '/liste_notices.php'; ?>
+            <div class="container-fluid" id="zone_main">
+<?php include __DIR__ . '/blank.php'; ?>
             </div>
         </main>
     </div>

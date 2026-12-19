@@ -6,9 +6,10 @@
                 <span class="app-name">Moccam</span>
             </div>
 
-            <!-- Champ de recherche rapide + lien recherche avancée collé à droite -->
+            <!-- Champ de recherche rapide avec bascule recherche IA -->
             <div class="search-area d-flex align-items-center flex-grow-1 mx-3">
                 <div class="search-container flex-grow-1">
+                    <form id="form-quick-search" action="bidon.php">
                     <div class="input-group">
                         <span class="input-group-text bg-transparent border-0">
                             <i class="bi bi-search text-muted"></i>
@@ -17,11 +18,17 @@
                                id="quick-search"
                                class="form-control border-0"
                                placeholder="Recherche rapide...">
+                        <button type="button"
+                                id="toggle-ai-search"
+                                class="btn btn-outline-secondary border-0"
+                                title="Activer / désactiver la recherche sémantique (IA)"
+                                aria-pressed="false">
+                            <i class="bi bi-stars"></i>
+                            <span class="visually-hidden">Recherche IA</span>
+                        </button>
                     </div>
+                    </form>
                 </div>
-                <a href="#" id="advanced-search-link" class="advanced-search-link d-none d-sm-inline ms-2">
-                    Recherche avancée
-                </a>
             </div>
 
             <!-- Menu hamburger (visible uniquement sur mobile) + icône de connexion -->
