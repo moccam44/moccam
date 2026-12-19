@@ -72,9 +72,14 @@ class notice_db {
         $sql="SELECT $infos from notices $sql_criteres $sql_tris $limit";
        //print ($sql);
         try {
+            //print ($sql);
             $resultat=sql_query($sql);
             $retour["notices"]=mysqli_fetch_all($resultat, MYSQLI_ASSOC);
-            //print ($sql);
+            $idx_notice=((int)$page-1)*(int)$nb;
+            foreach ($retour["notices"] as $cpt => $bidon) {
+                $retour["notices"][$cpt]["idx"]=$idx_notice+$cpt;
+            }
+            
             
         } catch (Exception $ex) {
             $retour["erreur"]="erreur sql : $sql2";
@@ -206,7 +211,7 @@ class notice_db {
         }
 
         $infos=array("titre", "auteur", "ID", "EAN", "editeur", "date", "collection", "resume");
-        $requete=array("criteres"=>$criteres, "tris"=>$tris, "page"=>$parametres["page"], "nb"=>$parametres["nb"], "infos"=>$infos);
+        $requete=array("criteres"=>$criteres, "tris"=>$tris, "page"=>$parametres["page"], "nb"=>$parametres["nb"], "infos"=>$infos, "bool_count"=>true);
         $resultats=$this->get($requete);
         $_SESSION["last_recherche"]=$requete;
         $_SESSION["last_recherche"]["nb_notices"]=$resultats["nb_notices"];
@@ -227,7 +232,7 @@ class notice_db {
         }
 
         $infos=array("titre", "auteur", "ID", "EAN", "editeur", "date", "collection", "resume");
-        $requete=array("criteres"=>$criteres, "tris"=>$tris, "page"=>$parametres["page"], "nb"=>$parametres["nb"], "infos"=>$infos);
+        $requete=array("criteres"=>$criteres, "tris"=>$tris, "page"=>$parametres["page"], "nb"=>$parametres["nb"], "infos"=>$infos, "bool_count"=>true);
         $resultats=$this->get($requete);
         $_SESSION["last_recherche"]=$requete;
         $_SESSION["last_recherche"]["nb_notices"]=$resultats["nb_notices"];
@@ -245,6 +250,21 @@ class notice_db {
         } else {
             return (array());
         }
+    }
+    
+    function get_notice_by_idx ($idx) {
+        if (! isset($_SESSION["last_recherche"])) {
+            return ("");
+        }
+        $tmp=$_SESSION["last_recherche"];
+        $tmp["nb"]=1;
+        $tmp["page"]=$idx+1;
+        $tmp["infos"]=array("ID", "json");
+        $resultats=$this->get($tmp);
+        $_SESSION["last_recherche"]["last_idx"]=$idx; // on mémorise le derneir idx affiché
+        //print_r($resultats);
+        return ($resultats);
+
     }
     
     function go_page ($page=1) {
@@ -269,6 +289,33 @@ class notice_db {
         $_SESSION["last_recherche"]["page"]=$page;
         $_SESSION["last_recherche"]["bool_count"]=false; // pas besoin de recompter le nb de résultats
         $resultats=$this->get($_SESSION["last_recherche"]);
+        return ($resultats);
+        
+    }
+    
+    function go_notice ($idx=0) {
+        if (! isset($_SESSION["last_recherche"])) {
+            return ("");
+        }
+        if ($idx=="first") {
+            $idx=0;
+        } elseif ($idx=="last") {
+            $idx=$_SESSION["last_recherche"]["nb_notices"]-1;
+        } elseif ($idx=="next") {
+            $idx=$_SESSION["last_recherche"]["last_idx"]+1;
+        } elseif ($idx=="previous") {
+            $idx=$_SESSION["last_recherche"]["last_idx"]-1;
+        }
+        if ($idx < 0) {
+            $idx=0;
+        }
+        if ($idx >= $_SESSION["last_recherche"]["nb_notices"]) {
+            $idx=$_SESSION["last_recherche"]["nb_notices"]-1;
+        }
+        $_SESSION["last_recherche"]["last_idx"]=$idx;
+        $_SESSION["last_recherche"]["bool_count"]=false; // pas besoin de recompter le nb de résultats
+        
+        $resultats=$this->get_notice_by_idx($idx);
         return ($resultats);
         
     }

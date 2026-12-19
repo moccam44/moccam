@@ -1,8 +1,14 @@
 
 <h2 class="mb-4">Notice détaillée</h2>
 
-                <!-- Barre de pagination -->
-                <nav class="mb-3 d-flex justify-content-center align-items-center" aria-label="Pagination des notices">
+                <!-- Bouton retour + barre de pagination sur la même ligne -->
+                <div class="mb-3 d-flex align-items-center">
+                    <button type="button" class="btn btn-outline-secondary" title="Retour à la liste" onclick="affiche_last_recherche()">
+                        <i class="bi bi-arrow-left"></i> Retour à la liste
+                    </button>
+
+                    <!-- Barre de pagination -->
+                    <nav class="flex-grow-1 d-flex justify-content-center align-items-center" aria-label="Pagination des notices">
                     <div class="btn-group" role="group" aria-label="Navigation entre les notices">
                         <button type="button" class="btn btn-outline-primary" title="Première notice" onclick="goNotice('first')">
                             <i class="bi bi-chevron-double-left"></i>
@@ -11,7 +17,7 @@
                             <i class="bi bi-chevron-left"></i>
                         </button>
                         <span class="btn btn-outline-secondary disabled" aria-live="polite">
-                            Notice <span id="notice-courante">1</span> sur <span id="nb-notices-total">1</span>
+                            Notice <span id="notice-courante"><?php print ($retour["idx"]+1); ?></span> sur <span id="nb-notices-total"><?php print ($retour["nb_notices"]); ?></span>
                         </span>
                         <button type="button" class="btn btn-outline-primary" title="Notice suivante" onclick="goNotice('next')">
                             <i class="bi bi-chevron-right"></i>
@@ -20,7 +26,8 @@
                             <i class="bi bi-chevron-double-right"></i>
                         </button>
                     </div>
-                </nav>
+                    </nav>
+                </div>
 
                 <!-- Détail de la notice : image à gauche, informations à droite.
                      Sur petit écran, l'image passe SOUS les informations (classes order-*). -->

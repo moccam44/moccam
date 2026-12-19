@@ -2,7 +2,7 @@
  * Moccam - JavaScript principal
  */
 
-globs={}; // infos globales accessibles dans tout le script
+var globs={}; // infos globales accessibles dans tout le script
 
 $(document).ready(function() {
     // ============================================
@@ -94,7 +94,7 @@ $(document).ready(function() {
         appelWS(s, {q:q}, "template")
         .done(function(html) {
             $('#zone_main').html(html);
-            glob["last_recherche"]=html;
+            globs["last_recherche"]=html;
         })
         .fail(function(xhr) {
             $('#zone_mail').html('<p class="erreur">Erreur de chargement</p>');
@@ -256,7 +256,18 @@ function goPage (page) {
     appelWS("goPage", {page:page}, "template")
         .done(function(html) {
             $('#zone_main').html(html);
-            glob["last_recherche"]=html;
+            globs["last_recherche"]=html;
+        })
+        .fail(function(xhr) {
+            $('#zone_mail').html('<p class="erreur">Erreur de chargement</p>');
+        });
+}
+
+// aller à la notice (liste de notices)
+function goNotice (idx) {
+    appelWS("goNotice", {idx:idx}, "template")
+        .done(function(html) {
+            $('#zone_main').html(html);
         })
         .fail(function(xhr) {
             $('#zone_mail').html('<p class="erreur">Erreur de chargement</p>');
@@ -272,6 +283,10 @@ function afficheNotice (id, idx) {
         $('#zone_mail').html('<p class="erreur">Erreur de chargement</p>');
     });
     
+}
+
+function affiche_last_recherche() {
+    $('#zone_main').html(globs["last_recherche"]);
 }
 
 

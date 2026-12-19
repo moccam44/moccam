@@ -23,16 +23,25 @@ if ($service=="simpleQuery") {
     $retour=$notice_db->go_page($page);
     $template="liste_notices.php";
     
+} elseif ($service=="goNotice") {
+    $idx=$_REQUEST["idx"];
+    $notice_db=new notice_db();
+    $tmp=$notice_db->go_notice($idx);
+    $json=json_decode($tmp["notices"][0]["json"], true);
+    $notice=new notice($json);
+    $infos=$notice->get_infos(array("bool_embedding"=>false));
+    $retour=array("infos"=>$infos, "idx"=>$_SESSION["last_recherche"]["last_idx"], "nb_notices"=>$tmp["nb_notices"]);
+    $template="notice.php";
+       
 } elseif ($service=="afficheNotice") {
     $id=$_REQUEST["id"];
     $idx=$_REQUEST["idx"];
     $notice_db=new notice_db();
-    $tmp=$notice_db->get_notice_by_id($id);
-    $json=json_decode($tmp["json"], true);
-    
+    $tmp=$notice_db->get_notice_by_idx($idx);
+    $json=json_decode($tmp["notices"][0]["json"], true);
     $notice=new notice($json);
     $infos=$notice->get_infos(array("bool_embedding"=>false));
-    $retour=array("infos"=>$infos);
+    $retour=array("infos"=>$infos, "idx"=>$idx, "nb_notices"=>$tmp["nb_notices"]);
     $template="notice.php";
     
 } else {

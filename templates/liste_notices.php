@@ -48,7 +48,7 @@
 
 foreach ($retour["notices"] as $notice) :
 ?>
-                                    <tr data-id="<?php echo htmlspecialchars((string)($notice['ID'] ?? ''), ENT_QUOTES, 'UTF-8'); ?>" class="clic_affiche_notice" onclick="afficheNotice(<?php echo htmlspecialchars((string)($notice['ID'] ?? ''), ENT_QUOTES, 'UTF-8'); ?>, 0);">
+                                    <tr data-id="<?php echo htmlspecialchars((string)($notice['ID'] ?? ''), ENT_QUOTES, 'UTF-8'); ?>" class="clic_affiche_notice" onclick="afficheNotice(<?php echo htmlspecialchars((string)($notice['ID'] ?? ''), ENT_QUOTES, 'UTF-8'); ?>, <?php echo htmlspecialchars((string)($notice['idx'] ?? ''), ENT_QUOTES, 'UTF-8'); ?>);">
                                         <td class="text-center" style="width: 80px;">
                                             <img src="<?php print (get_imagette($notice['EAN'], array("size"=>"small"))); ?>"
                                                  title="Couverture : <?php echo htmlspecialchars($notice['titre'], ENT_QUOTES, 'UTF-8'); ?>"
