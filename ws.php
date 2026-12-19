@@ -30,8 +30,12 @@ if ($service=="simpleQuery") {
     $json=json_decode($tmp["notices"][0]["json"], true);
     $notice=new notice($json);
     $infos=$notice->get_infos(array("bool_embedding"=>false));
-    $retour=array("infos"=>$infos, "idx"=>$_SESSION["last_recherche"]["last_idx"], "nb_notices"=>$tmp["nb_notices"]);
-    $template="notice.php";
+    $retour=array("infos"=>$infos, "idx"=>$_SESSION["last_recherche"]["last_idx"], "nb_notices"=>$tmp["nb_notices"], "json"=>$json);
+    if ($_SESSION["bool_affiche_marc"] === true) {
+        $template="marc.php";
+    } else {
+        $template="notice.php";
+    }
        
 } elseif ($service=="afficheNotice") {
     $id=$_REQUEST["id"];
@@ -41,8 +45,20 @@ if ($service=="simpleQuery") {
     $json=json_decode($tmp["notices"][0]["json"], true);
     $notice=new notice($json);
     $infos=$notice->get_infos(array("bool_embedding"=>false));
-    $retour=array("infos"=>$infos, "idx"=>$idx, "nb_notices"=>$tmp["nb_notices"]);
-    $template="notice.php";
+    $retour=array("infos"=>$infos, "idx"=>$idx, "nb_notices"=>$tmp["nb_notices"], "json"=>$json);
+    if ($_SESSION["bool_affiche_marc"] === true) {
+        $template="marc.php";
+    } else {
+        $template="notice.php";
+    }
+} elseif ($service=="setAffichage") {
+    if ($_REQUEST["affichage"]==="public") {
+        $_SESSION["bool_affiche_marc"]=false;
+    } else {
+        $_SESSION["bool_affiche_marc"]=true;
+    }
+    die("OK");
+    
     
 } else {
     die ("service $service inconnu");

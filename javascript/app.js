@@ -285,6 +285,17 @@ function afficheNotice (id, idx) {
     
 }
 
+function setAffichage (affichage, idx) {
+    appelWS("setAffichage", {affichage:affichage}, "template")
+    .done(function(html) {
+        goNotice(idx);
+    })
+    .fail(function(xhr) {
+        $('#zone_mail').html('<p class="erreur">Erreur de chargement</p>');
+    });
+    
+}
+
 function affiche_last_recherche() {
     $('#zone_main').html(globs["last_recherche"]);
 }

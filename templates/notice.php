@@ -6,6 +6,9 @@
                     <button type="button" class="btn btn-outline-secondary" title="Retour à la liste" onclick="affiche_last_recherche()">
                         <i class="bi bi-arrow-left"></i> Retour à la liste
                     </button>
+                    <button type="button" class="btn btn-outline-secondary" title="Affichage marc" onclick="setAffichage('unimarc', <?php print ($retour["idx"]); ?>)">
+                         Affichage marc
+                    </button>
 
                     <!-- Barre de pagination -->
                     <nav class="flex-grow-1 d-flex justify-content-center align-items-center" aria-label="Pagination des notices">
